@@ -13,3 +13,6 @@ Thumbs.db
 
 # TypeScript incremental build cache
 node_modules/.tmp/
+
+# SDD 작업 도구의 스크래치 디렉터리
+.superpowers/

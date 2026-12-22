@@ -61,11 +61,12 @@ PR CI가 통과하면 머지하고, `main`을 다시 pull 합니다.
 
 ```bash
 git checkout main && git pull
+yarn test
 yarn typecheck
 yarn build
 ```
 
-둘 다 에러 없이 끝나야 합니다.
+모두 에러 없이 끝나야 합니다.
 
 > 빌드 후 `auto-imports.d.ts` / `components.d.ts`가 수정된 것으로 보일 수 있습니다. 내용은 같고 **줄바꿈(LF/CRLF)만** 다른 노이즈입니다. `git diff`가 비어 있는지 확인하고 `git checkout -- <파일>`로 되돌리세요. (이 저장소에 `.gitattributes`가 없어서 생기는 현상입니다.)
 

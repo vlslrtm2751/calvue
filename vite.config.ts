@@ -20,6 +20,7 @@ export default defineConfig({
     dts({
       insertTypesEntry: true,
       include: ['src/**/*.ts', 'src/**/*.vue', 'auto-imports.d.ts', 'components.d.ts'],
+      exclude: ['src/__tests__/**'],
       outDir: 'dist',
       tsconfigPath: './tsconfig.app.json',
     }),

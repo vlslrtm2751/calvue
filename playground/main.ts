@@ -54,11 +54,11 @@ const App = {
     // props.events를 직접 바꾸지 않는다(cal-calendar.vue). 이 핸들러가 없으면 드래그 중 미리보기는
     // 맞게 따라다녀도 드롭 후에는 항상 원위치로 보인다 — 수정이 맞아도 틀려도 "안 움직였다"로 보여
     // 눈으로 하는 드래그 확인 자체가 무의미해진다. id로 찾아 start/end만 갱신하는 최소 구현.
-    function onEventMove(change: CalEventChange) {
+    function onEventChange(change: CalEventChange) {
       const idx = events.value.findIndex((e) => e.id === change.ev.rawId)
       if (idx !== -1) events.value[idx] = { ...events.value[idx], start: change.start, end: change.end }
     }
-    return { view, selectedDate, events, calOptions, onEventMove }
+    return { view, selectedDate, events, calOptions, onEventChange }
   },
   template: `
     <div style="display:flex; gap:16px; height:100vh; padding:16px; box-sizing:border-box; font-family:sans-serif; background:#fff;">
@@ -66,7 +66,7 @@ const App = {
         <CalMiniMonth v-model="selectedDate" />
       </div>
       <div style="flex:1; min-width:0;">
-        <CalCalendar v-model:view="view" :events="events" :options="calOptions" @event-move="onEventMove" @event-resize="onEventMove" />
+        <CalCalendar v-model:view="view" :events="events" :options="calOptions" @event-move="onEventChange" @event-resize="onEventChange" />
       </div>
     </div>
   `

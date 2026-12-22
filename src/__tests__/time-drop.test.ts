@@ -66,5 +66,5 @@ test('창 끝이 스냅 격자 위가 아니어도 창 밖으로 나가지 않�
     origStartMin: ORIG_START_MIN,
     win: { start: 0, end: 1190 }
   })
-  expect(r.startMin).toBeLessThanOrEqual(1175)
+  expect(r.startMin).toBe(1175)
 })

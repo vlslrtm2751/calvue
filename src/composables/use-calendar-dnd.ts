@@ -2,6 +2,7 @@ import type { CalEvent } from '../types';
 import type { TimeWindow } from './use-event-layout';
 import { FULL_DAY_WINDOW } from './use-event-layout';
 import { isTouch } from './use-cal-device';
+import { computeTimeDrop } from './use-time-drop';
 import type { Dayjs } from 'dayjs';
 import { reactive } from 'vue';
 
@@ -146,18 +147,22 @@ export function useCalendarDnd(
     const downX = e.clientX;
     const downY = e.clientY;
     let started = false;
-    const SNAP = 15;
     const origStartMin = ev.start.diff(ev.start.startOf('day'), 'minute');
     const durationMin = Math.max(15, ev.end.diff(ev.start, 'minute'));
 
-    // how far (in minutes) below the event's start the user grabbed, measured in the origin column
-    let grabOffsetMin = 0;
     const win = timeWindow();
     const span = Math.max(1, win.end - win.start);
+    // 잡은 컬럼의 날짜와, 그 컬럼 안에서 포인터가 가리킨 분(자정 기준) — 이동량은 "일정의 시작일"이
+    // 아니라 이 "잡은 조각" 기준으로 computeTimeDrop이 계산한다(결함의 원인이 바로 그 기준 착오였다).
+    // 못 읽으면 grabDateKey는 null로 둬 추측 이동을 막고(computeTimeDrop이 dayDelta=0으로 처리),
+    // grabPointerMin은 origStartMin으로 둬 오프셋 0(그랩 지점 = 일정 시작점)과 같은 뜻이 되게 한다.
+    let grabDateKey: string | null = null;
+    let grabPointerMin = origStartMin;
     const startCol = originEl?.closest<HTMLElement>('[data-cal-col]');
     if (startCol) {
       const r = startCol.getBoundingClientRect();
-      grabOffsetMin = win.start + ((downY - r.top) / r.height) * span - origStartMin;
+      grabDateKey = startCol.dataset.calDate ?? null;
+      grabPointerMin = win.start + ((downY - r.top) / r.height) * span;
     }
 
     let dropDays = 0;
@@ -171,18 +176,30 @@ export function useCalendarDnd(
       }
       const el = document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null;
       const col = el?.closest<HTMLElement>('[data-cal-col]');
+      // 포인터가 그리드 밖으로 나가면 여기서 빠져나가고 dropDays·dropStartMin·timePreview는 직전 값을
+      // 그대로 유지한다 — 미리보기가 사라지거나 튀지 않는 기존 동작이라 바꾸지 않는다(node 테스트로는
+      // 못 보는 항목이라 수동 확인 Step 6 관찰 5가 유일한 게이트다).
       if (!col) return;
       const r = col.getBoundingClientRect();
-      let min = win.start + ((me.clientY - r.top) / r.height) * span - grabOffsetMin;
-      min = Math.max(win.start, Math.min(win.end - SNAP, Math.round(min / SNAP) * SNAP));
-      dropStartMin = min;
-      const colDate = col.dataset.calDate;
-      if (colDate) dropDays = dayjs(colDate).startOf('day').diff(ev.start.startOf('day'), 'day');
-      hoverDate.value = colDate ?? null;
+      const dropDateKey = col.dataset.calDate ?? null;
+      const dropPointerMin = win.start + ((me.clientY - r.top) / r.height) * span;
+      const drop = computeTimeDrop({
+        grabDateKey,
+        grabPointerMin,
+        dropDateKey,
+        dropPointerMin,
+        origStartMin,
+        win
+      });
+      dropDays = drop.dayDelta;
+      dropStartMin = drop.startMin;
+      hoverDate.value = dropDateKey;
       timePreview.active = true;
       timePreview.event = ev;
       timePreview.durationMin = durationMin;
-      timePreview.dateKey = colDate ?? null;
+      // 고스트는 호버 컬럼에 그대로 둔다(계산된 시작일이 아니라) — 조각 드래그에서는 그 시작일이
+      // 화면 밖인 경우가 흔해(일 뷰에서는 사실상 항상) 그 날짜에 그리면 미리보기가 통째로 사라진다.
+      timePreview.dateKey = dropDateKey;
       timePreview.startMin = dropStartMin;
     };
     const ac = new AbortController();

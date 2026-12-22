@@ -81,6 +81,7 @@ npm pack --dry-run
 - `dist/index.js`, `dist/index.d.ts`, `dist/style.css`가 들어 있는가
 - `version`이 의도한 값인가
 - `src/`, `playground/`, `docs/`가 **들어가면 안 됩니다** (`package.json`의 `files: ["dist"]`가 막아줍니다 — LICENSE·README·package.json은 npm이 항상 포함)
+- `dist/`에 `__tests__` 산출물이 없는가 (`files: ["dist"]`는 `dist/` 자체를 포함 대상으로 삼으므로 이걸 막아주지 못합니다 — 막아주는 건 `vite.config.ts`의 `vite-plugin-dts` `exclude: ['src/__tests__/**']` 글롭뿐입니다)
 
 `npm pack --dry-run`은 파일을 만들지 않습니다. 실수로 `--dry-run` 없이 돌렸다면 생성된 `.tgz`를 지우세요.
 

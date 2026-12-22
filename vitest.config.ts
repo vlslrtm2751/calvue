@@ -14,5 +14,8 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // 로컬은 Asia/Seoul, CI는 UTC로 돌아 같은 스위트가 사실상 다른 두 실행이 된다 — 지금의
+    // 픽스처는 TZ 안전하지만, 그 전제가 깨지기 전에 미리 고정해 둔다
+    env: { TZ: 'UTC' },
   },
 })

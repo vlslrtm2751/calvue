@@ -167,6 +167,7 @@ export function useCalendarDnd(
 
     let dropDays = 0;
     let dropStartMin = origStartMin;
+    let dropDeltaMin = 0;
 
     const onMove = (me: PointerEvent): void => {
       if (!started) {
@@ -177,8 +178,8 @@ export function useCalendarDnd(
       const el = document.elementFromPoint(me.clientX, me.clientY) as HTMLElement | null;
       const col = el?.closest<HTMLElement>('[data-cal-col]');
       // 포인터가 그리드 밖으로 나가면 여기서 빠져나가고 dropDays·dropStartMin·timePreview는 직전 값을
-      // 그대로 유지한다 — 미리보기가 사라지거나 튀지 않는 기존 동작이라 바꾸지 않는다(node 테스트로는
-      // 못 보는 항목이라 수동 확인 Step 6 관찰 5가 유일한 게이트다).
+      // 그대로 유지한다 — 미리보기가 사라지거나 튀지 않는 기존 동작이라 바꾸지 않는다. 포인터 상태에
+      // 의존하는 분기라 node 테스트로는 닿지 않고, 수동 브라우저 확인으로만 검증된다.
       if (!col) return;
       const r = col.getBoundingClientRect();
       const dropDateKey = col.dataset.calDate ?? null;
@@ -193,12 +194,13 @@ export function useCalendarDnd(
       });
       dropDays = drop.dayDelta;
       dropStartMin = drop.startMin;
+      dropDeltaMin = drop.deltaMin;
       hoverDate.value = dropDateKey;
       timePreview.active = true;
       timePreview.event = ev;
       timePreview.durationMin = durationMin;
-      // 고스트는 호버 컬럼에 그대로 둔다(계산된 시작일이 아니라) — 조각 드래그에서는 그 시작일이
-      // 화면 밖인 경우가 흔해(일 뷰에서는 사실상 항상) 그 날짜에 그리면 미리보기가 통째로 사라진다.
+      // 미리보기 상자는 호버 컬럼에 그대로 둔다(계산된 시작일이 아니라) — 조각 드래그에서는 그
+      // 시작일이 화면 밖인 경우가 흔해(일 뷰에서는 사실상 항상) 그 날짜에 그리면 미리보기가 통째로 사라진다.
       timePreview.dateKey = dropDateKey;
       timePreview.startMin = dropStartMin;
     };
@@ -213,9 +215,10 @@ export function useCalendarDnd(
       ac.abort();
       if (started) {
         didDrag.value = true;
-        const deltaMinutes = dropStartMin - origStartMin;
-        if (dropDays !== 0 || deltaMinutes !== 0) {
-          onDrop(ev, dropDays, deltaMinutes);
+        // deltaMin은 computeTimeDrop이 돌려준 값을 그대로 쓴다 — 여기서 dropStartMin으로 다시
+        // 빼면, 분 이동량의 계산 방식이 나중에 바뀌어도(이슈 #10) 이 핸들러만 옛 의미에 머문다
+        if (dropDays !== 0 || dropDeltaMin !== 0) {
+          onDrop(ev, dropDays, dropDeltaMin);
         }
       }
       reset();

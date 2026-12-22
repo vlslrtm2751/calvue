@@ -25,19 +25,36 @@ test('멀티데이 일정은 한 세그먼트로 이어진다', () => {
   expect(segments[0].endCol).toBe(2) // 12-16(포함 마지막 날) = days[2]
 })
 
-test('행 밖으로 나가는 일정은 행 경계에서 잘린다', () => {
+test('행보다 먼저 시작하는 일정은 행의 첫 컬럼에서 잘린다 (왼쪽 클립만 증명)', () => {
   const days = ['2026-12-15', '2026-12-16', '2026-12-17'].map((d) => dayjs(d))
   // 12-13~12-17(포함, 5일) — 행의 첫 날(12-15)보다 앞서 시작해 행 전체를 덮는다
   const e = evt({ id: 'overhang', start: '2026-12-13', end: '2026-12-18', allDay: true })
 
-  // 가드: 일정의 시작이 행의 첫 날보다 앞서야 한다
+  // 가드: 일정의 시작이 행의 첫 날보다 앞서야 한다 — 왼쪽 클램프(segStart = first)를 증명한다
   expect(e.start.isBefore(days[0])).toBe(true)
 
   const { segments } = layoutDayGridRow(days, [e], 2)
 
   expect(segments.length).toBe(1)
   expect(segments[0].startCol).toBe(0) // 행 밖에서 시작했어도 행의 첫 컬럼으로 잘린다
-  expect(segments[0].endCol).toBe(2) // 실제 종료일(12-17)이 행의 마지막 날과 같아 끝까지 채운다
+  // 실제 종료일(12-17)이 행의 마지막 날(12-17)과 '같아서' 끝까지 채워진 것처럼 보일 뿐,
+  // 오른쪽 클램프(segEnd = last)는 이 픽스처로는 타지 않는다 — 그 분기는 아래 테스트가 증명한다
+  expect(segments[0].endCol).toBe(2)
+})
+
+test('행보다 뒤까지 이어지는 일정은 행의 마지막 컬럼에서 잘린다 (오른쪽 클립)', () => {
+  const days = ['2026-12-15', '2026-12-16', '2026-12-17'].map((d) => dayjs(d))
+  // 12-16 시작, end는 배타적 12-19 → 포함 마지막 날은 12-18이라 행의 마지막 날(12-17)을 실제로 넘는다
+  const e = evt({ id: 'overhang-end', start: '2026-12-16', end: '2026-12-19', allDay: true })
+
+  // 가드: 포함 마지막 날이 행의 마지막 날보다 뒤여야 오른쪽 클램프(segEnd = last)가 실제로 걸린다
+  expect(eventEndDay(e).isAfter(days[days.length - 1])).toBe(true)
+
+  const { segments } = layoutDayGridRow(days, [e], 2)
+
+  expect(segments.length).toBe(1)
+  expect(segments[0].startCol).toBe(1) // 12-16 = days[1] — 행 안에서 시작해 왼쪽 클램프는 안 걸린다
+  expect(segments[0].endCol).toBe(2) // 실제 종료일(12-18)이 행 밖이라 행의 마지막 컬럼(12-17 = days[2])으로 잘린다
 })
 
 test('겹치면 다음 레인으로 내려간다', () => {

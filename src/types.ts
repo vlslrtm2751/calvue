@@ -83,9 +83,11 @@ export interface CalBusinessHours {
 
 /** 부모 페이지가 주입하는 공개 이벤트 입력 타입(느슨). cal-calendar가 CalEvent로 정규화 */
 export interface CalEventInput {
-  // source·calendarId·id·시작 시각 네 조각이 모두 같아야 같은 일정으로 취급됩니다 — 그중 하나라도
-  // 다르면(예: calendarId·id·시작 시각은 같고 source만 다른 경우) 별개의 일정입니다
-  // (렌더 key가 이 네 조각을 이어 만들어지며, 각 조각은 인코딩되어 충돌하지 않습니다)
+  /**
+   * source·calendarId·id·시작 시각 네 조각이 모두 같아야 같은 일정으로 취급됩니다 — 그중 하나라도
+   * 다르면(예: calendarId·id·시작 시각은 같고 source만 다른 경우) 별개의 일정입니다
+   * (렌더 key가 이 네 조각을 이어 만들어지며, 각 조각은 인코딩되어 충돌하지 않습니다)
+   */
   id: string;
   title: string;
   start: string | Date | Dayjs;

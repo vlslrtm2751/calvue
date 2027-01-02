@@ -55,7 +55,10 @@ const App = {
     // 맞게 따라다녀도 드롭 후에는 항상 원위치로 보인다 — 수정이 맞아도 틀려도 "안 움직였다"로 보여
     // 눈으로 하는 드래그 확인 자체가 무의미해진다. id로 찾아 start/end만 갱신하는 최소 구현.
     function onEventChange(change: CalEventChange) {
-      const idx = events.value.findIndex((e) => e.id === change.ev.rawId)
+      // rawId만으로는 서로 다른 캘린더의 같은 id가 겹칠 수 있어 calendarId도 함께 비교한다
+      const idx = events.value.findIndex(
+        (e) => e.id === change.ev.rawId && (e.calendarId ?? '') === change.ev.calendarId
+      )
       if (idx !== -1) events.value[idx] = { ...events.value[idx], start: change.start, end: change.end }
     }
     return { view, selectedDate, events, calOptions, onEventChange }

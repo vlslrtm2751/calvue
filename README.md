@@ -185,7 +185,7 @@ cal.value?.gotoDate(dayjs('2026-08-01'));
 | `start` | `string \| Date \| Dayjs` | (필수) | 시작 |
 | `end` | `string \| Date \| Dayjs` | 종일=익일, 시간=+1시간 | 종료(**배타적**). 종일 일정은 표시 마지막 날 + 1일로 지정합니다 |
 | `allDay` | `boolean` | `false` | 종일 여부 |
-| `calendarId` | `string` | `''` | 소속 캘린더 구분자 (그대로 전달) |
+| `calendarId` | `string` | `''` | 소속 캘린더 구분자 (그대로 전달). 렌더 키 생성에 사용됩니다 |
 | `color` | `string` | `'#409eff'` | 이벤트 색. `#RRGGBB` hex 권장 — 7자 초과분은 잘립니다(`#RRGGBBAA`→`#RRGGBB`, `rgb()`·색상명은 깨짐) |
 | `editable` | `boolean` | `false` | 드래그 이동·리사이즈 대상 여부 (옵션 `editable`도 `true`여야 동작) |
 | `interactive` | `boolean` | `true` | `false`면 표시 전용 — 클릭·툴팁·드래그가 비활성화됩니다 |
@@ -205,7 +205,8 @@ cal.value?.gotoDate(dayjs('2026-08-01'));
 
 - `start`·`end`는 **Dayjs 객체**입니다 (입력의 문자열이 아님).
 - `end`는 **배타적**입니다 — 종일 일정의 `end`는 익일 00:00.
-- `key`는 렌더용 고유키, `rawId`가 입력의 `id`입니다. CRUD에는 `rawId`를 쓰세요.
+- `key`는 렌더용 고유키, `rawId`가 입력의 `id`입니다. `key`의 형식은 내부 구현이며 버전 간 바뀔 수 있습니다 — 저장하거나 파싱하지 마세요.
+- `rawId`는 서버 레코드 id용입니다. 클라이언트에서 일정 하나를 식별해야 하면 `key`를 쓰거나 (`source`, `calendarId`, `rawId`, `start.valueOf()`) 조합을 쓰세요 — `rawId`만으로는 서로 다른 캘린더의 같은 UID가 겹칩니다.
 - 나머지 필드(`calendarId`, `source`, `title`, `allDay`, `color`, `editable`, `interactive`, `extendedProps`)는 입력이 기본값과 병합된 값입니다.
 
 ## CalMiniMonth

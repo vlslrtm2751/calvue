@@ -373,7 +373,12 @@ test('같은 캘린더·같은 id·같은 시작 시각은 같은 key다', ...)
 - [ ] **Step 2: 테스트 실행해 실패 확인**
 
 Run: `yarn test src/__tests__/normalize.test.ts`
-Expected: 1·2·3번 FAIL (현재 key에 `calendarId`가 없어 1·3번은 같은 key가 나오고, 2번은 인코딩이 없어 충돌한다), 4번 PASS
+Expected: 1·3번 FAIL (현재 key `${source}:${id}:${startMs}`에 `calendarId`가 아예 없어 같은 key가 나온다), 2·4번 PASS.
+(정정: 최초 예상은 2번도 FAIL이었으나 틀렸다. 2번은 지금 실패할 수 없다 — 현재 key에 `calendarId`가
+없으니 두 픽스처는 `id` 자체가 `'d'`/`'c:d'`로 이미 달라 인코딩과 무관하게 key가 갈린다. 그래도
+테스트는 남겨 둔다 — Step 3에서 `calendarId`를 넣되 인코딩을 빼먹는 중간 구현
+(`${source}:${calendarId}:${id}:${startMs}`)이 들어오면 그 순간 2번만 FAIL로 잡아주는 가드이기
+때문이다.)
 
 - [ ] **Step 3: `normalizeEvent`의 key 생성 교체**
 
